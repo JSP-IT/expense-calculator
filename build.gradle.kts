@@ -131,6 +131,10 @@ compose.desktop {
             }
             macOS {
                 bundleID = "fi.jspit.expensecalculator"
+                // macOS bundle versions must start with a number greater than zero, so 0.x.y is written as 1.x.y
+                // in the bundle metadata only. The app itself shows the real version.
+                val (major, minor, patch) = version.toString().split(".").map(String::toInt)
+                packageVersion = "${major + 1}.$minor.$patch"
                 iconFile.set(project.file("packaging/icon.icns"))
             }
             linux {

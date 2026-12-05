@@ -66,6 +66,10 @@ jobs:
       - name: Build packages
         shell: bash
         run: ./scripts/package.sh
+      - name: Show packaging logs
+        if: failure()
+        shell: bash
+        run: find build/compose/logs -type f -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; 2>/dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ matrix.os }}
