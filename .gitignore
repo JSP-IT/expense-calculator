@@ -1,0 +1,20 @@
+# Gradle and build output
+.gradle/
+build/
+/dist/
+.kotlin/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+out/
+
+# Local data and secrets
+*.db
+*.db-shm
+*.db-wal
+.env
+local.properties
+
+.DS_Store
