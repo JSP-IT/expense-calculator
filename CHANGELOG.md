@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-05
+
+### Added
+
+- Desktop application for Windows, macOS and Linux built with Kotlin and Compose Multiplatform.
+- Expense categories with colours.
+- Fixed expenses paid monthly, quarterly or annually with a payment month, and variable expenses as a percentage
+  of revenue. Expenses can be excluded from the calculations without deleting them.
+- VAT handling with configurable VAT rates, amounts with or without VAT and VAT-registered or not registered
+  businesses.
+- Operating costs per month and per year, and a month-by-month payment profile.
+- Break-even revenue, break-even number of sales, contribution margin, margin of safety and the revenue needed
+  for a target profit.
+- Scenarios: create, edit, duplicate, delete and compare two to four scenarios side by side.
+- Charts for costs by category, payments by month, break-even and scenario comparison, with text alternatives.
+- CSV export and import in Finnish and English formats with formula-injection protection and line-by-line
+  validation.
+- PDF summaries of a scenario and a scenario comparison.
+- Finnish and English user interface; light, dark and system themes.
+- Example data of a small café with three scenarios.
+- Local SQLite storage with migrations; the data folder can be changed with `EXPENSE_CALCULATOR_DATA_DIR`.
+- Installation packages: Windows ZIP, macOS DMG and ZIP, Linux DEB and tar.gz, each with a Java runtime.
+
+[Unreleased]: https://github.com/JSP-IT/expense-calculator/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/JSP-IT/expense-calculator/releases/tag/v0.1.0
