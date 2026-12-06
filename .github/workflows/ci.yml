@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Verification only. This workflow never publishes anything; packages are kept as workflow artifacts for 14 days.
+jobs:
+  check:
+    name: Test and check licenses
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Tests
+        run: ./gradlew test --console=plain
+      - name: Check dependency licenses
+        run: ./gradlew checkLicenses --console=plain
+      - name: Release notes exist for the version
+        run: |
+          version=$(grep -E '^version = ' build.gradle.kts | sed -E 's/version = "(.*)"/\1/')
+          test -f ".github/release-notes-v$version.md" || { echo "::error::.github/release-notes-v$version.md is missing"; exit 1; }
+          grep -q "## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no entry for $version"; exit 1; }
+          grep -q "const val VERSION = \"$version\"" src/main/kotlin/fi/jspit/expensecalculator/Main.kt || { echo "::error::VERSION in Main.kt differs from $version"; exit 1; }
+      - name: Upload test report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report
+          path: build/reports/tests/test
+          retention-days: 7
+
+  package:
+    name: Package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Build packages
+        shell: bash
+        run: ./scripts/package.sh
+      - name: Show packaging logs
+        if: failure()
+        shell: bash
+        run: find build/compose/logs -type f -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.os }}
+          path: dist/*
+          retention-days: 14
+          if-no-files-found: error

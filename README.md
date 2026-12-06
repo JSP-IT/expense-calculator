@@ -1,3 +1,222 @@
 # Expense Calculator
 
-Work in progress. See the open pull request for the first version.
+[![CI](https://github.com/JSP-IT/expense-calculator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JSP-IT/expense-calculator/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/JSP-IT/expense-calculator)](https://github.com/JSP-IT/expense-calculator/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A desktop application for **business expenses, operating costs and profitability** for Windows, macOS and Linux.
+Collect your fixed and variable costs into a scenario and see your **monthly and annual operating costs**, the
+**revenue you need to break even**, the revenue needed for a **target profit**, and how **alternative plans
+compare**. Charts show where the money goes and in which months it is paid. Export summaries as **PDF** and
+expenses as **CSV**. The interface is available in **Finnish and English**, in light and dark themes.
+
+Everything is stored locally in one file on your computer. No accounts, cloud services or telemetry.
+
+![Overview with key figures, break-even chart, costs by category and payments by month](docs/screenshots/overview.png)
+
+> **Status: v0.1.0.** First release. See the [changelog](CHANGELOG.md).
+>
+> The figures are estimates for planning, calculated from the values you enter. They are not certified
+> accounting, financial or tax advice.
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Calculation examples](#calculation-examples)
+- [Data and privacy](#data-and-privacy)
+- [Building from source](#building-from-source)
+- [Architecture](#architecture)
+- [License](#license)
+
+## Features
+
+- **Expense categories** with colours, shared by all scenarios.
+- **Fixed and variable expenses**: fixed amounts paid monthly, quarterly or annually (with the payment month),
+  and variable costs as a percentage of revenue. Exclude an expense temporarily to see its effect.
+- **VAT**: configurable VAT rates; amounts with or without VAT; VAT-registered businesses count costs without
+  the deductible VAT, others with it.
+- **Operating costs**: totals per month and per year, average monthly costs and a month-by-month payment profile.
+- **Break-even analysis**: break-even revenue per month and year, break-even number of sales from an average sale
+  price, contribution margin, margin of safety and a break-even chart.
+- **Revenue requirement**: the revenue (with and without VAT) needed for a target profit.
+- **Scenarios**: keep alternative plans side by side, duplicate a scenario to try a change, and **compare** two
+  to four scenarios with differences against a baseline.
+- **Charts**: costs by category, payments by month, break-even and scenario comparison, each with a text
+  alternative for screen readers.
+- **CSV import and export** in Finnish (semicolon, decimal comma) or English format, with a byte order mark for
+  Excel, protection against spreadsheet formula injection and line-by-line error reports.
+- **PDF summaries** of a scenario and of a comparison, with your company name, key figures, expenses, monthly
+  payments, calculation notes and a disclaimer.
+- **Exact decimal arithmetic** for all money, with documented [calculation and rounding rules](docs/calculations.md).
+- **Finnish and English** interface, number formats and reports; **light, dark and system** themes.
+- **Example data**: a small café with three scenarios, to explore the app.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Expenses of a scenario with categories, types and monthly amounts](docs/screenshots/expenses.png) | ![Editing an annual expense with VAT and payment month](docs/screenshots/expense-editor.png) |
+| Expenses | Expense editor |
+| ![Three scenarios with their key figures](docs/screenshots/scenarios.png) | ![Comparison of three scenarios with differences and bar charts](docs/screenshots/compare.png) |
+| Scenarios | Scenario comparison |
+| ![Overview in Finnish, dark theme](docs/screenshots/overview-dark-fi.png) | ![Expenses in Finnish, dark theme](docs/screenshots/expenses-dark-fi.png) |
+| Overview (Finnish, dark theme) | Expenses (Finnish, dark theme) |
+| ![Settings in Finnish, dark theme](docs/screenshots/settings-dark-fi.png) | ![Welcome page of a new installation](docs/screenshots/welcome.png) |
+| Settings (Finnish, dark theme) | Welcome page |
+
+## Installation
+
+Download the package for your system from [Releases](https://github.com/JSP-IT/expense-calculator/releases) and check
+it against `SHA256SUMS`. The packages include their own Java runtime; nothing else is needed.
+
+| System | Package | How to start |
+|---|---|---|
+| Windows 10 and 11 (x64) | `ExpenseCalculator-0.1.0-windows-x64.zip` | Extract the folder and run `ExpenseCalculator.exe` |
+| macOS 13 or later (Apple Silicon) | `ExpenseCalculator-0.1.0-macos-arm64.dmg` | Open the DMG and drag the app to Applications |
+| Linux x64 (Debian, Ubuntu) | `expense-calculator_0.1.0_linux-x64.deb` | `sudo apt install ./expense-calculator_0.1.0_linux-x64.deb` |
+| Linux x64 (other distributions) | `ExpenseCalculator-0.1.0-linux-x64.tar.gz` | Extract and run `ExpenseCalculator/bin/ExpenseCalculator` |
+
+**Requirements:** a 64-bit system, about 250 MB of disk space and a screen of at least 1024 × 680 pixels.
+
+The packages are not code-signed in v0.1.0:
+
+- **Windows** SmartScreen may warn about an unknown publisher: choose *More info → Run anyway*.
+- **macOS** Gatekeeper blocks unsigned apps on first launch: right-click the app, choose *Open* and confirm, or
+  allow it under *System Settings → Privacy & Security*.
+
+Intel Macs and other processor architectures can [build the app from source](#building-from-source).
+
+## Usage
+
+1. **Create a scenario** (*Scenarios → New scenario*): give it a name, the **expected net revenue** per month,
+   whether the business is **VAT registered**, the sales VAT rate, a **target profit** and, optionally, the
+   **average sale** (price of one sale, customer or hour). Or start with *Load example data*.
+2. **Add expenses** (*Expenses → Add expense*):
+   - **Fixed**: an amount paid monthly, quarterly or annually, its VAT rate and whether the amount includes VAT.
+     For quarterly and annual costs, choose the month of the first payment. The editor shows the monthly amount
+     used in the calculations.
+   - **Variable**: a percentage of net revenue, for example 31 % for ingredients or 1.2 % for card payment fees.
+   - Use **categories** (*Categories*) to group expenses in the charts and reports.
+3. **Read the overview**: operating costs, break-even revenue, profit at the expected revenue and the revenue
+   needed for the target profit, with charts.
+4. **Try alternatives**: *Duplicate* a scenario, change it (a second employee, bigger premises, a price change)
+   and **compare** the scenarios side by side.
+5. **Export**: a PDF summary of a scenario or a comparison, or the expenses as CSV for a spreadsheet. Import
+   expenses from CSV in the same format (see [CSV format](#csv-format)).
+
+### CSV format
+
+The export writes one row per expense. The import accepts the same columns in Finnish or English; only *Name*
+and *Type* are required, and unknown columns are ignored. Semicolon-separated files are read with decimal commas.
+
+```csv
+Name,Category,Type,Amount,Period,Payment month,VAT %,Amount includes VAT,Percent of revenue,Included,Notes
+Rent,Premises,fixed,2400,monthly,1,25.5,no,,yes,
+Business insurance,Insurance and fees,fixed,1450,annual,1,0,no,,yes,
+Coffee and ingredients,Materials,variable,,,,0,no,31,yes,
+```
+
+In Finnish: `Nimi;Kategoria;Tyyppi;Summa;Jakso;Maksukuukausi;Alv %;Summa sisältää alv:n;Prosenttia myynnistä;Mukana;Muistiinpanot`
+with the values `kiinteä`/`muuttuva`, `kuukausittain`/`neljännesvuosittain`/`vuosittain` and `kyllä`/`ei`.
+
+If any row has a problem, nothing is imported and the app lists every problem with its line number.
+
+## Calculation examples
+
+The full rules, including VAT and rounding, are in [docs/calculations.md](docs/calculations.md).
+
+**Break-even revenue.** A shop has fixed costs of 4 000 € per month. Goods cost 45 % and card fees 1.5 % of
+sales, so 46.5 % of every euro goes to variable costs and 53.5 % is left:
+
+> break-even revenue = 4 000 € ÷ 0.535 = **7 476.64 €** per month
+
+**Revenue for a target profit.** For a profit of 1 500 € per month:
+
+> (4 000 € + 1 500 €) ÷ 0.535 = **10 280.37 €** per month, or 12 901.87 € including 25.5 % VAT
+
+**Break-even sales.** With an average sale of 25 € (without VAT): 7 476.64 ÷ 25 = 299.07, so **300 sales** a
+month.
+
+**Quarterly and annual costs.** An annual insurance of 1 200 € and quarterly advertising of 450 € add
+100 € + 150 € = **250 €** to the monthly fixed costs. In the *Payments by month* chart the insurance appears in its
+payment month and the advertising every third month.
+
+**VAT.** Rent of 1 255 € including 25.5 % VAT costs a VAT-registered business 1 255 ÷ 1.255 = **1 000 €**; a
+business that is not VAT registered pays the full 1 255 €.
+
+**Comparing scenarios.** The example café makes 589.67 € a month today. A second employee adds 1 325 € of fixed
+costs, but the longer opening hours are expected to bring 4 000 € more revenue, so the profit grows to
+1 876.67 €. The break-even revenue rises from 15 596.99 € to 17 626.08 €.
+
+## Data and privacy
+
+- All data is in one SQLite database file on your computer:
+  - Windows: `%APPDATA%\JSP-IT\ExpenseCalculator\expense-calculator.db`
+  - macOS: `~/Library/Application Support/ExpenseCalculator/expense-calculator.db`
+  - Linux: `~/.local/share/expense-calculator/expense-calculator.db` (or under `$XDG_DATA_HOME`)
+- To keep the data elsewhere (for example on an encrypted drive), set the environment variable
+  `EXPENSE_CALCULATOR_DATA_DIR` to a folder.
+- **Backup:** close the app and copy the database file. To restore, close the app and put the copy back. The
+  location is shown under *Settings → Data*.
+- The app makes no network connections. Exports are written only where you choose.
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
+
+## Building from source
+
+Requirements: JDK 21 (for example Eclipse Temurin). The Gradle wrapper downloads Gradle itself.
+
+```bash
+./gradlew run                    # start the app
+./gradlew test                   # unit, database, CSV, PDF and UI tests
+./gradlew checkLicenses          # license check of runtime dependencies
+./gradlew screenshots            # render the README screenshots with the example data
+./scripts/package.sh             # installation packages for the current system into dist/
+```
+
+On Windows, use `gradlew.bat` or Git Bash. `./gradlew packageMsi` also builds an MSI installer if the
+[WiX Toolset 3](https://wixtoolset.org/) is installed.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[Compose Multiplatform UI<br/>Material 3, charts] --> S[AppState]
+  S --> R[Repository]
+  R --> D[(SQLite file<br/>sqlite-jdbc)]
+  S --> C[Calculator<br/>BigDecimal]
+  UI --> X[CSV import/export]
+  UI --> P[PDF report<br/>Apache PDFBox]
+  P --> C
+```
+
+- **Kotlin 2.5 and Compose Multiplatform 1.13** for the desktop UI (Material 3), built with **Gradle** and packaged
+  with `jpackage` (through the Compose Gradle plugin) together with a trimmed Java 21 runtime.
+- `domain/`: the model and the [Calculator](src/main/kotlin/fi/jspit/expensecalculator/domain/Calculator.kt),
+  pure functions with exact decimal arithmetic.
+- `data/`: SQLite storage with numbered migrations in `src/main/resources/db`, the repository (bound parameters
+  only), settings, the data folder and the example data.
+- `io/`: CSV import and export, and PDF reports drawn with Apache PDFBox and the standard Helvetica font.
+- `i18n/`: English and Finnish texts behind one interface (a missing translation does not compile) and number
+  formats and parsing for both languages.
+- `ui/`: screens, dialogs, charts drawn on a Canvas, and the light and dark themes.
+
+```
+expense-calculator/
+├── src/main/kotlin/…/   domain, data, io, i18n, ui, Main.kt
+├── src/main/resources/  database migrations
+├── src/test/kotlin/…/   tests and the screenshot renderer
+├── packaging/           application icons
+├── scripts/package.sh   platform packages
+└── docs/                calculation rules, dependency licenses, screenshots
+```
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). All libraries shipped with the app use the Apache License 2.0; the packages also include an
+OpenJDK runtime (GPL-2.0 with the Classpath Exception). See [docs/dependency-licenses.md](docs/dependency-licenses.md).
