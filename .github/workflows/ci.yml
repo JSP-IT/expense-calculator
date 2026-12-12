@@ -32,6 +32,13 @@ jobs:
         run: ./gradlew test --console=plain
       - name: Check dependency licenses
         run: ./gradlew checkLicenses --console=plain
+      - name: Write the resolved runtime dependencies to gradle.lockfile
+        run: ./gradlew --init-script .github/runtime-lockfile.init.gradle resolveRuntimeClasspaths --write-locks --no-configuration-cache --console=plain
+      - name: Known vulnerabilities in the runtime dependencies
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=gradle.lockfile
       - name: Release notes exist for the version
         run: |
           version=$(grep -E '^version = ' build.gradle.kts | sed -E 's/version = "(.*)"/\1/')
