@@ -10,6 +10,8 @@ All notable changes to this project are documented in this file. The format is b
 
 - CI writes the resolved runtime dependencies to a `gradle.lockfile` and checks them for known vulnerabilities with
   OSV-Scanner.
+- The README tells how Cashflow Planner imports the expense CSV as planned payments, and imports it again to update
+  them. The CSV format is unchanged.
 
 ## [0.1.0] - 2026-12-05
 
