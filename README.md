@@ -124,6 +124,13 @@ with the values `kiinteä`/`muuttuva`, `kuukausittain`/`neljännesvuosittain`/`v
 
 If any row has a problem, nothing is imported and the app lists every problem with its line number.
 
+**Into Cashflow Planner.** [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) (version 0.4.0 or later)
+imports this file as it is, in Finnish or English, and turns the fixed, included expenses into planned payments
+(monthly, quarterly or yearly, from the *Payment month*), with VAT added to amounts entered without it so that the
+plan shows what leaves the bank. Export the file again after your costs change and import it there again: the
+payments it created earlier are updated by the expense's name, so keep names unique within a scenario. See
+[Importing from Expense Calculator](https://github.com/JSP-IT/cashflow-planner#importing-from-expense-calculator).
+
 ## Calculation examples
 
 The full rules, including VAT and rounding, are in [docs/calculations.md](docs/calculations.md).
