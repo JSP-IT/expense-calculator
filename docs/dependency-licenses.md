@@ -35,4 +35,4 @@ The app uses the operating system's fonts and does not ship font files. PDF repo
 Helvetica, which is referenced by name and not embedded. Icons come from the Material icons library (Apache-2.0);
 the app icon is drawn in code.
 
-Last reviewed for v0.1.0.
+Last reviewed for v0.1.1.

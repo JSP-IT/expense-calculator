@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "fi.jspit"
-version = "0.1.0"
+version = "0.1.1"
 
 kotlin {
     jvmToolchain(21)
@@ -115,7 +115,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = "ExpenseCalculator"
-            packageVersion = "0.1.0"
+            packageVersion = "0.1.1"
             description = "Business expense, operating cost and break-even calculator"
             vendor = "JSP-IT Solutions Oy"
             copyright = "Copyright (c) 2026 JSP-IT Solutions Oy. MIT License."
