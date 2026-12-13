@@ -46,6 +46,6 @@ computer.
 
 ## Known limitations
 
-- The packages are not code-signed in v0.1.0.
+- The packages are not code-signed in v0.1.1.
 - There is no password protection inside the app; anyone who can use your operating system account can open the
   data.

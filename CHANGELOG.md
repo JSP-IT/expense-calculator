@@ -6,12 +6,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
 ### Added
 
 - CI writes the resolved runtime dependencies to a `gradle.lockfile` and checks them for known vulnerabilities with
   OSV-Scanner.
 - The README tells how Cashflow Planner imports the expense CSV as planned payments, and imports it again to update
   them. The CSV format is unchanged.
+
+### Changed
+
+- Updated sqlite-jdbc from 3.54.1.0 to 3.55.0.0 (SQLite 3.55.0, with fixes for 64-bit integer reads and native
+  SQL functions). No visible changes.
 
 ## [0.1.0] - 2026-12-05
 
@@ -36,5 +43,6 @@ All notable changes to this project are documented in this file. The format is b
 - Local SQLite storage with migrations; the data folder can be changed with `EXPENSE_CALCULATOR_DATA_DIR`.
 - Installation packages: Windows ZIP, macOS DMG and ZIP, Linux DEB and tar.gz, each with a Java runtime.
 
-[Unreleased]: https://github.com/JSP-IT/expense-calculator/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/expense-calculator/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/JSP-IT/expense-calculator/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JSP-IT/expense-calculator/releases/tag/v0.1.0

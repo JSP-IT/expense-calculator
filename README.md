@@ -14,7 +14,7 @@ Everything is stored locally in one file on your computer. No accounts, cloud se
 
 ![Overview with key figures, break-even chart, costs by category and payments by month](docs/screenshots/overview.png)
 
-> **Status: v0.1.0.** First release. See the [changelog](CHANGELOG.md).
+> **Status: v0.1.1.** Maintenance release with library updates. See the [changelog](CHANGELOG.md).
 >
 > The figures are estimates for planning, calculated from the values you enter. They are not certified
 > accounting, financial or tax advice.
@@ -74,14 +74,14 @@ it against `SHA256SUMS`. The packages include their own Java runtime; nothing el
 
 | System | Package | How to start |
 |---|---|---|
-| Windows 10 and 11 (x64) | `ExpenseCalculator-0.1.0-windows-x64.zip` | Extract the folder and run `ExpenseCalculator.exe` |
-| macOS 13 or later (Apple Silicon) | `ExpenseCalculator-0.1.0-macos-arm64.dmg` | Open the DMG and drag the app to Applications |
-| Linux x64 (Debian, Ubuntu) | `expense-calculator_0.1.0_linux-x64.deb` | `sudo apt install ./expense-calculator_0.1.0_linux-x64.deb` |
-| Linux x64 (other distributions) | `ExpenseCalculator-0.1.0-linux-x64.tar.gz` | Extract and run `ExpenseCalculator/bin/ExpenseCalculator` |
+| Windows 10 and 11 (x64) | `ExpenseCalculator-0.1.1-windows-x64.zip` | Extract the folder and run `ExpenseCalculator.exe` |
+| macOS 13 or later (Apple Silicon) | `ExpenseCalculator-0.1.1-macos-arm64.dmg` | Open the DMG and drag the app to Applications |
+| Linux x64 (Debian, Ubuntu) | `expense-calculator_0.1.1_linux-x64.deb` | `sudo apt install ./expense-calculator_0.1.1_linux-x64.deb` |
+| Linux x64 (other distributions) | `ExpenseCalculator-0.1.1-linux-x64.tar.gz` | Extract and run `ExpenseCalculator/bin/ExpenseCalculator` |
 
 **Requirements:** a 64-bit system, about 250 MB of disk space and a screen of at least 1024 × 680 pixels.
 
-The packages are not code-signed in v0.1.0:
+The packages are not code-signed in v0.1.1:
 
 - **Windows** SmartScreen may warn about an unknown publisher: choose *More info → Run anyway*.
 - **macOS** Gatekeeper blocks unsigned apps on first launch: right-click the app, choose *Open* and confirm, or
