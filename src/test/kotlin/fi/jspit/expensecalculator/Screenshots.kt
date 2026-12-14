@@ -23,7 +23,8 @@ import java.nio.file.Path
 
 /**
  * Renders the README screenshots with the example data, without opening a window:
- * `./gradlew screenshots`. Also writes the application icons into `packaging/`.
+ * `./gradlew screenshots`. The English screenshots also get Finnish versions with the same example data in
+ * Finnish, written into `fi/` under the same file names. Also writes the application icons into `packaging/`.
  */
 fun main(args: Array<String>) {
     val out = Path.of(args.firstOrNull() ?: "docs/screenshots")
@@ -36,42 +37,47 @@ fun main(args: Array<String>) {
         return s
     }
 
-    fun shot(name: String, width: Int, height: Int, content: @Composable () -> Unit) {
+    fun shot(name: String, width: Int, height: Int, dir: Path = out, content: @Composable () -> Unit) {
         val scene = ImageComposeScene(width, height, Density(1f)) { content() }
         try {
             // A few frames let layout, effects and charts settle.
             var image = scene.render(0)
             for (frame in 1..6) image = scene.render(frame * 100_000_000L)
             val bytes = image.encodeToData(EncodedImageFormat.PNG)!!.bytes
-            Files.write(out.resolve("$name.png"), bytes)
-            println("saved $name.png")
+            Files.write(dir.resolve("$name.png"), bytes)
+            println("saved ${out.relativize(dir.resolve("$name.png"))}")
         } finally {
             scene.close()
         }
     }
 
-    // Welcome page of an empty installation
-    val empty = state(Language.EN, ThemeMode.LIGHT)
-    shot("welcome", 1440, 760) { App(empty, NoFiles) }
+    // The light-theme set, in English into docs/screenshots and in Finnish into docs/screenshots/fi.
+    fun lightSet(language: Language, dir: Path) {
+        Files.createDirectories(dir)
+        // Welcome page of an empty installation
+        val empty = state(language, ThemeMode.LIGHT)
+        shot("welcome", 1440, 760, dir) { App(empty, NoFiles) }
 
-    // English, light theme
-    val en = state(Language.EN, ThemeMode.LIGHT)
-    en.loadSampleData()
-    en.message = null
-    shot("overview", 1440, 1310) { App(en, NoFiles) }
-    en.screen = Screen.EXPENSES
-    shot("expenses", 1440, 1060) { App(en, NoFiles) }
-    val insurance = en.expenses.first { it.name == "Business insurance" }
-    shot("expense-editor", 1440, 1000) {
-        Box {
-            App(en, NoFiles)
-            AppTheme(ThemeMode.LIGHT) { ExpenseDialog(en, insurance) {} }
+        val s = state(language, ThemeMode.LIGHT)
+        s.loadSampleData()
+        s.message = null
+        shot("overview", 1440, 1310, dir) { App(s, NoFiles) }
+        s.screen = Screen.EXPENSES
+        shot("expenses", 1440, 1060, dir) { App(s, NoFiles) }
+        val insurance = s.expenses.first { it.name == if (language == Language.FI) "Yritysvakuutus" else "Business insurance" }
+        shot("expense-editor", 1440, 1000, dir) {
+            Box {
+                App(s, NoFiles)
+                AppTheme(ThemeMode.LIGHT) { ExpenseDialog(s, insurance) {} }
+            }
         }
+        s.screen = Screen.SCENARIOS
+        shot("scenarios", 1440, 860, dir) { App(s, NoFiles) }
+        s.screen = Screen.COMPARE
+        shot("compare", 1440, 1260, dir) { App(s, NoFiles) }
     }
-    en.screen = Screen.SCENARIOS
-    shot("scenarios", 1440, 860) { App(en, NoFiles) }
-    en.screen = Screen.COMPARE
-    shot("compare", 1440, 1260) { App(en, NoFiles) }
+    lightSet(Language.EN, out)
+    lightSet(Language.FI, out.resolve("fi"))
 
     // Finnish, dark theme
     val fi = state(Language.FI, ThemeMode.DARK)

@@ -27,7 +27,9 @@ EXPENSE_CALCULATOR_DATA_DIR=/tmp/ec ./gradlew run   # start with a separate test
 ```
 
 CI runs the same on Linux and builds the installation packages on Windows, macOS and Linux. If you change the
-user interface, run `./gradlew screenshots` and include the updated images in `docs/screenshots`.
+user interface, run `./gradlew screenshots` and include the updated images in `docs/screenshots`. The same run
+renders Finnish versions of the English screenshots, with the same example data in Finnish, into
+`docs/screenshots/fi` under the same file names.
 
 ## Guidelines
 

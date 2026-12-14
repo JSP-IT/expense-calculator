@@ -100,7 +100,7 @@ tasks.register("checkLicenses") {
 /** Renders the README screenshots with sample data: ./gradlew screenshots */
 tasks.register<JavaExec>("screenshots") {
     group = "documentation"
-    description = "Renders the README screenshots into docs/screenshots."
+    description = "Renders the README screenshots into docs/screenshots and their Finnish versions into docs/screenshots/fi."
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass.set("fi.jspit.expensecalculator.ScreenshotsKt")
     args(layout.projectDirectory.dir("docs/screenshots").asFile.absolutePath)
