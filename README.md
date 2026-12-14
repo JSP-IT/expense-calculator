@@ -182,7 +182,7 @@ Requirements: JDK 21 (for example Eclipse Temurin). The Gradle wrapper downloads
 ./gradlew run                    # start the app
 ./gradlew test                   # unit, database, CSV, PDF and UI tests
 ./gradlew checkLicenses          # license check of runtime dependencies
-./gradlew screenshots            # render the README screenshots with the example data
+./gradlew screenshots            # render the README screenshots with the example data, Finnish versions in docs/screenshots/fi
 ./scripts/package.sh             # installation packages for the current system into dist/
 ```
 
