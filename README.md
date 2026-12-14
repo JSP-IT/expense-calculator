@@ -4,6 +4,8 @@
 [![Release](https://img.shields.io/github/v/release/JSP-IT/expense-calculator)](https://github.com/JSP-IT/expense-calculator/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+> **Part of [JSP-IT Business Suite](https://github.com/JSP-IT/jsp-business-suite)**: JSP-IT business apps as one self-hosted suite, with single sign-on, a shared dashboard and one Docker Compose setup. People install Expense Calculator from the suite dashboard's download page, and it also works on its own, as described below.
+
 A desktop application for **business expenses, operating costs and profitability** for Windows, macOS and Linux.
 Collect your fixed and variable costs into a scenario and see your **monthly and annual operating costs**, the
 **revenue you need to break even**, the revenue needed for a **target profit**, and how **alternative plans
