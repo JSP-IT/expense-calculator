@@ -10,7 +10,8 @@ A desktop application for **business expenses, operating costs and profitability
 Collect your fixed and variable costs into a scenario and see your **monthly and annual operating costs**, the
 **revenue you need to break even**, the revenue needed for a **target profit**, and how **alternative plans
 compare**. Charts show where the money goes and in which months it is paid. Export summaries as **PDF** and
-expenses as **CSV**. The interface is available in **Finnish and English**, in light and dark themes.
+expenses as **CSV**. The interface is available in **Finnish and English**, in light and dark themes. In Finnish
+the app is called *Kululaskuri*.
 
 Everything is stored locally in one file on your computer. No accounts, cloud services or telemetry.
 
