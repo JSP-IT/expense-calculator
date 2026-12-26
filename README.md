@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/JSP-IT/expense-calculator)](https://github.com/JSP-IT/expense-calculator/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Part of [JSP-IT Business Suite](https://github.com/JSP-IT/jsp-business-suite)**: JSP-IT business apps as one self-hosted suite, with single sign-on, a shared dashboard and one Docker Compose setup. People install Expense Calculator from the suite dashboard's download page, and it also works on its own, as described below.
+> **Part of [Business Suite](https://github.com/JSP-IT/jsp-business-suite)**: JSP-IT business apps as one self-hosted suite, with single sign-on, a shared dashboard and one Docker Compose setup. People install Expense Calculator from the suite dashboard's download page, and it also works on its own, as described below.
 
 A desktop application for **business expenses, operating costs and profitability** for Windows, macOS and Linux.
 Collect your fixed and variable costs into a scenario and see your **monthly and annual operating costs**, the
@@ -133,7 +133,7 @@ Cashflow Planner reads and writes the same format: see
 
 ## Operating Modes and Deployment Options
 
-Expense Calculator works on its own on one computer, without JSP-IT Business Suite, a server or an account. That is the
+Expense Calculator works on its own on one computer, without Business Suite, a server or an account. That is the
 default and the way everyone uses it.
 
 | Mode | Support | In this app |

@@ -1,7 +1,7 @@
 # Instructions for developers and AI agents
 
 Expense Calculator is a desktop app (Kotlin, Compose Multiplatform, SQLite) for operating costs, break-even and
-profitability of a small business. It is one of the JSP-IT Business Suite apps.
+profitability of a small business. It is one of the Business Suite apps.
 
 ## Build and test
 
