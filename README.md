@@ -27,6 +27,8 @@ Everything is stored locally in one file on your computer. No accounts, cloud se
 - [Screenshots](#screenshots)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Operating Modes and Deployment Options](#operating-modes-and-deployment-options)
+- [Integrations with other JSP-IT applications](#integrations-with-other-jsp-it-applications)
 - [Calculation examples](#calculation-examples)
 - [Data and privacy](#data-and-privacy)
 - [Building from source](#building-from-source)
@@ -126,12 +128,81 @@ with the values `kiinteä`/`muuttuva`, `kuukausittain`/`neljännesvuosittain`/`v
 
 If any row has a problem, nothing is imported and the app lists every problem with its line number.
 
-**Into Cashflow Planner.** [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) (version 0.4.0 or later)
-imports this file as it is, in Finnish or English, and turns the fixed, included expenses into planned payments
-(monthly, quarterly or yearly, from the *Payment month*), with VAT added to amounts entered without it so that the
-plan shows what leaves the bank. Export the file again after your costs change and import it there again: the
-payments it created earlier are updated by the expense's name, so keep names unique within a scenario. See
+Cashflow Planner reads and writes the same format: see
+[Integrations with other JSP-IT applications](#integrations-with-other-jsp-it-applications).
+
+## Operating Modes and Deployment Options
+
+Expense Calculator works on its own on one computer, without JSP-IT Business Suite, a server or an account. That is the
+default and the way everyone uses it.
+
+| Mode | Support | In this app |
+|---|---|---|
+| Standalone | Supported | The default. Install the package and start the app. |
+| Server | Not supported | One person plans on their own computer. Nothing is shared through a server. |
+| Local | Not applicable | Meant for apps that run in a browser. This is a desktop app; see Offline. |
+| Offline | Supported | Needs no network at all after the package has been downloaded. |
+| Isolated | Not applicable | A setting for servers. This app never opens a network connection, so there is nothing to turn off. |
+| Headless | Not supported | Planning is done on the screen, and the results already come out as CSV and PDF files. |
+| Suite-integrated | Partially supported | Installed from the download page of the suite's dashboard, and exchanges a CSV file with Cashflow Planner. There is no shared sign-in and no data connection. |
+
+| | |
+|---|---|
+| Needs a server | No |
+| Internet and local network | Not needed |
+| Sign-in | None. Anyone who can use your account on the computer can open the app. |
+| Where the data is | In one SQLite file on your computer |
+| Data this app owns | Cost scenarios, their expenses, and the expense categories |
+| Synchronization | None. Two computers have separate data. |
+| Backup and restore | Copy the file while the app is closed; see [Data and privacy](#data-and-privacy) |
+
+### When something is not available
+
+- **No internet**: no effect.
+- **The suite's dashboard is away**: no effect; only the download page is there.
+- **Cashflow Planner is away**: the exported CSV file waits until you import it.
+- **The computer breaks**: the scenarios are lost without a backup. The app does not make one by itself.
+
+### Examples
+
+- **On your own computer**: install the package, load the example data to look around, and make your first scenario.
+- **On an encrypted drive**: `EXPENSE_CALCULATOR_DATA_DIR=/media/secure/expenses ./ExpenseCalculator/bin/ExpenseCalculator`
+  keeps the database there. On Windows, set the same variable in the system's settings.
+- **To a new computer**: install the app there, close it, and copy `expense-calculator.db` from the old computer to the
+  data folder of the new one.
+
+**Limits**: one person at a time, and no sharing. Do not open the same database from two computers at once, for example
+from a synchronized folder. How the modes work in the whole suite:
+[operating modes](https://github.com/JSP-IT/jsp-business-suite/blob/main/docs/operating-modes.md).
+
+## Integrations with other JSP-IT applications
+
+The app works without any other application. It has one integration, a CSV file that you export and import yourself:
+
+| Application | Integration | Data exchanged | Requirements |
+|---|---|---|---|
+| Cashflow Planner | Expense CSV, from this app | The expenses of a scenario. The fixed, included ones become planned payments. | Cashflow Planner 0.4.0 or later |
+| Cashflow Planner | Expense CSV, to this app | Monthly, quarterly and yearly payments, as fixed expenses | Cashflow Planner 0.1.1 or later |
+
+**Your running costs into the cash plan.** Export the expenses as CSV, in Finnish or English, and choose
+*Plan → From Expense Calculator* in [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner). The payments are
+monthly, quarterly or yearly, from the *Payment month*, and VAT is added to amounts entered without it, so that the plan
+shows what leaves the bank. When your costs change, export and import again: the payments made earlier are updated by the
+expense's name, so keep the names unique within a scenario. See
 [Importing from Expense Calculator](https://github.com/JSP-IT/cashflow-planner#importing-from-expense-calculator).
+
+**The other way.** Recurring payments that you already have in Cashflow Planner can start a new scenario here: choose
+*Plan → To Expense Calculator* there, and import the file into an empty scenario here. The amounts come as they are paid,
+with VAT 0 %, so correct the VAT of the expenses where you deduct it. Every import here adds the rows as new expenses, so
+importing the same file twice makes them twice.
+
+- **Settings, sign-in and roles**: none here. Importing in Cashflow Planner needs the right to edit the plan.
+- **Who owns the data**: each app owns its own. The file is a copy, and neither app changes the other.
+- **Limits**: the file has the expenses, not the revenue, VAT registration or target profit of the scenario. Cashflow
+  Planner leaves out variable expenses, because it needs an amount and a day.
+
+How the apps of the suite work together:
+[app connections](https://github.com/JSP-IT/jsp-business-suite/blob/main/docs/app-connections.md).
 
 ## Calculation examples
 
@@ -168,8 +239,9 @@ costs, but the longer opening hours are expected to bring 4 000 € more revenue
   - Linux: `~/.local/share/expense-calculator/expense-calculator.db` (or under `$XDG_DATA_HOME`)
 - To keep the data elsewhere (for example on an encrypted drive), set the environment variable
   `EXPENSE_CALCULATOR_DATA_DIR` to a folder.
-- **Backup:** close the app and copy the database file. To restore, close the app and put the copy back. The
-  location is shown under *Settings → Data*.
+- **Backup:** close the app and copy the database file. To restore, close the app and put the copy back. If
+  there is also a file that ends with `-wal`, which can stay after a crash, start and close the app once before copying.
+  The location is shown under *Settings → Data*.
 - The app makes no network connections. Exports are written only where you choose.
 
 See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
