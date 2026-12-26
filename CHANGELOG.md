@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- The README tells which operating modes there are and what happens when something is not available. It also tells that
+  the expense CSV goes both ways with Cashflow Planner, and how the two directions differ.
+
 ## [0.1.1] - 2026-12-13
 
 ### Added
