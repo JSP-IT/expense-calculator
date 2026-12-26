@@ -33,6 +33,9 @@ renders Finnish versions of the English screenshots, with the same example data 
 
 ## Guidelines
 
+The lasting rules of the app, for people and for AI agents, are in
+[.github/copilot-instructions.md](.github/copilot-instructions.md); [AGENTS.md](AGENTS.md) points to the same file.
+
 - **Small, focused pull requests** with a clear description of the change and why it is needed.
 - **Tests:** add or update tests with every behaviour change.
 - **Calculations:** keep `domain/Calculator.kt` free of I/O and UI code. Use `BigDecimal` for money and
