@@ -3,6 +3,9 @@
 [![CI](https://github.com/JSP-IT/expense-calculator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JSP-IT/expense-calculator/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/JSP-IT/expense-calculator)](https://github.com/JSP-IT/expense-calculator/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20Multiplatform-7F52FF?logo=kotlin&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-embedded-003b57)
+![Windows, macOS and Linux](https://img.shields.io/badge/desktop-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
 > **Part of [Business Suite](https://github.com/JSP-IT/jsp-business-suite)**: JSP-IT business apps as one self-hosted suite, with single sign-on, a shared dashboard and one Docker Compose setup. People install Expense Calculator from the suite dashboard's download page, and it also works on its own, as described below.
 
