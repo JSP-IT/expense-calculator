@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **A preview of the CSV import.** Before anything is saved, the app shows which expenses are new and which ones the scenario
+  already has by name, and what differs. Leave those as they are, update them from the file or add them once more. Before,
+  importing the same file twice made every expense twice.
+
+### Fixed
+
+- A quotation mark that is never closed in a CSV file is reported with its line. Before, the rows after it were lost without
+  a word.
+- The problems of a CSV file say what is wrong when a payment month is not from 1 to 12, a column is missing or the file is
+  empty.
+
 ### Changed
 
 - The README tells which operating modes there are and what happens when something is not available. It also tells that

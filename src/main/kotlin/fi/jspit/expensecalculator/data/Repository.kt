@@ -265,6 +265,14 @@ class Repository(private val db: Database, private val clock: Clock = Clock.syst
         expenses.forEach { saveExpense(it.copy(id = 0, scenarioId = scenarioId)) }
     }
 
+    /** Saves imported expenses with their category names: id 0 is new, and a missing category keeps the expense's own. */
+    fun importExpenses(scenarioId: Long, rows: List<Pair<Expense, String?>>) = db.transaction {
+        rows.forEachIndexed { i, (expense, category) ->
+            val categoryId = category?.let { categoryByName(it, i % 8) } ?: expense.categoryId
+            saveExpense(expense.copy(scenarioId = scenarioId, categoryId = categoryId))
+        }
+    }
+
     fun setIncluded(id: Long, included: Boolean) {
         update("UPDATE expenses SET included = ? WHERE id = ?") {
             setInt(1, if (included) 1 else 0)

@@ -5,3 +5,5 @@
 *.icns binary
 *.jar binary
 *.pdf binary
+# Test files are compared byte by byte with those of Cashflow Planner.
+src/test/resources/cashflow-planner/*.csv -text

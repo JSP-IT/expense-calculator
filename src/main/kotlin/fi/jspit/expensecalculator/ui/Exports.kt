@@ -2,7 +2,10 @@ package fi.jspit.expensecalculator.ui
 
 import fi.jspit.expensecalculator.domain.Calculator
 import fi.jspit.expensecalculator.domain.Scenario
+import fi.jspit.expensecalculator.i18n.Strings
 import fi.jspit.expensecalculator.io.Csv
+import fi.jspit.expensecalculator.io.ExistingRows
+import fi.jspit.expensecalculator.io.ExpenseImport
 import fi.jspit.expensecalculator.io.PdfReport
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -56,50 +59,56 @@ fun exportExpensesCsv(state: AppState, files: FileDialogs, scenario: Scenario) {
     }
 }
 
-/** Imports expenses into [scenario]. Returns the problems to show, or an empty list on success. */
-fun importExpensesCsv(state: AppState, files: FileDialogs, scenario: Scenario): List<String> {
+/** What was read from a CSV file: the import to preview, or the problems to show. */
+class CsvReading(val import: ExpenseImport?, val problems: List<String>)
+
+/** Reads a CSV file for the preview of an import into [scenario]. Nothing is saved. Null when no file was chosen. */
+fun readExpensesCsv(state: AppState, files: FileDialogs, scenario: Scenario): CsvReading? {
     val t = state.strings
-    val source = files.open(t.importCsv) ?: return emptyList()
-    if (Files.size(source) > 5 * 1024 * 1024) return listOf(t.errorTooLarge)
+    val source = files.open(t.importCsv) ?: return null
+    if (Files.size(source) > 5 * 1024 * 1024) return CsvReading(null, listOf(t.errorTooLarge))
     val text = runCatching { Files.readString(source, StandardCharsets.UTF_8) }
         .getOrElse { Files.readString(source, StandardCharsets.ISO_8859_1) }
     val result = Csv.import(text, state.settings.language)
-    if (!result.ok) return result.problems.take(50).map { describeProblem(it, state) }
-    state.change(t.imported(result.rows.size)) {
-        state.repo.addExpenses(
-            scenario.id,
-            result.rows.mapIndexed { i, row ->
-                row.expense.copy(categoryId = row.categoryName?.let { state.repo.categoryByName(it, (state.categories.size + i) % 8) })
-            },
-        )
-    }
-    return emptyList()
+    if (!result.ok) return CsvReading(null, result.problems.take(50).map { describeProblem(it, state) })
+    return CsvReading(ExpenseImport.plan(result, state.repo.expenses(scenario.id), state.categories), emptyList())
+}
+
+/** Saves a previewed import, all of it or none of it. */
+fun saveImport(state: AppState, scenario: Scenario, import: ExpenseImport, choice: ExistingRows) {
+    val rows = import.toSave(choice)
+    val added = rows.count { (e, _) -> e.id == 0L }
+    state.change(state.strings.imported(added, rows.size - added)) { state.repo.importExpenses(scenario.id, rows) }
+}
+
+/** The name of a CSV column as the editor calls it. */
+fun columnName(column: Csv.Column, t: Strings): String = when (column) {
+    Csv.Column.NAME -> t.colName
+    Csv.Column.CATEGORY -> t.colCategory
+    Csv.Column.TYPE -> t.colType
+    Csv.Column.AMOUNT -> t.colAmount
+    Csv.Column.PERIOD -> t.fieldPeriod
+    Csv.Column.PAYMENT_MONTH -> t.fieldPaymentMonth
+    Csv.Column.VAT_RATE -> t.fieldVatRate
+    Csv.Column.INCLUDES_VAT -> t.fieldAmountIncludesVat
+    Csv.Column.PERCENT -> t.fieldPercent
+    Csv.Column.INCLUDED -> t.fieldIncluded
+    Csv.Column.NOTES -> t.fieldNotes
 }
 
 fun describeProblem(p: Csv.Problem, state: AppState): String {
     val t = state.strings
-    val column = when (p.column) {
-        Csv.Column.NAME -> t.colName
-        Csv.Column.CATEGORY -> t.colCategory
-        Csv.Column.TYPE -> t.colType
-        Csv.Column.AMOUNT -> t.colAmount
-        Csv.Column.PERIOD -> t.fieldPeriod
-        Csv.Column.PAYMENT_MONTH -> t.fieldPaymentMonth
-        Csv.Column.VAT_RATE -> t.fieldVatRate
-        Csv.Column.INCLUDES_VAT -> t.fieldAmountIncludesVat
-        Csv.Column.PERCENT -> t.fieldPercent
-        Csv.Column.INCLUDED -> t.fieldIncluded
-        Csv.Column.NOTES -> t.fieldNotes
-        null -> null
-    }
+    val column = p.column?.let { columnName(it, t) }
     val reason = when (p.kind) {
-        Csv.Problem.Kind.NO_HEADER, Csv.Problem.Kind.MISSING_COLUMN -> t.errorRequired
+        Csv.Problem.Kind.NO_HEADER -> t.errorNoHeader
+        Csv.Problem.Kind.MISSING_COLUMN -> t.errorMissingColumn
+        Csv.Problem.Kind.OPEN_QUOTE -> t.errorOpenQuote
         Csv.Problem.Kind.REQUIRED -> t.errorRequired
         Csv.Problem.Kind.INVALID_NUMBER -> t.errorNumber
         Csv.Problem.Kind.NEGATIVE -> t.errorNegative
         Csv.Problem.Kind.TOO_LARGE -> t.errorTooLarge
         Csv.Problem.Kind.TOO_MANY_DECIMALS -> t.errorDecimals(if (p.column == Csv.Column.AMOUNT) 2 else 4)
-        Csv.Problem.Kind.OUT_OF_RANGE -> t.errorPercentRange
+        Csv.Problem.Kind.OUT_OF_RANGE -> if (p.column == Csv.Column.PAYMENT_MONTH) t.errorMonthRange else t.errorPercentRange
         Csv.Problem.Kind.UNKNOWN_VALUE -> t.errorUnknownValue(p.detail)
         Csv.Problem.Kind.TOO_LONG -> t.errorTooLong(p.detail.toIntOrNull() ?: 0)
         Csv.Problem.Kind.TOO_MANY_ROWS -> t.errorTooManyRows(p.detail.toIntOrNull() ?: Csv.MAX_ROWS)

@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -52,6 +55,9 @@ import fi.jspit.expensecalculator.domain.CostType
 import fi.jspit.expensecalculator.domain.Expense
 import fi.jspit.expensecalculator.domain.Limits
 import fi.jspit.expensecalculator.domain.Period
+import fi.jspit.expensecalculator.domain.Scenario
+import fi.jspit.expensecalculator.io.ExistingRows
+import fi.jspit.expensecalculator.io.ExpenseImport
 import java.math.BigDecimal
 
 @Composable
@@ -69,12 +75,12 @@ fun ExpensesScreen(state: AppState, files: FileDialogs) {
     var categoryFilter by remember { mutableStateOf<Long?>(null) }
     var editing by remember { mutableStateOf<Expense?>(null) }
     var deleting by remember { mutableStateOf<Expense?>(null) }
-    var importProblems by remember { mutableStateOf<List<String>>(emptyList()) }
+    var reading by remember { mutableStateOf<CsvReading?>(null) }
     val dark = LocalExtraColors.current.dark
     val categories = state.categories.associateBy { it.id }
 
     PageTitle(t.expensesTitle, scenario.name + " · " + t.expenseCount(state.expenses.size)) {
-        OutlinedButton(onClick = { importProblems = importExpensesCsv(state, files, scenario) }) { Text(t.importCsv) }
+        OutlinedButton(onClick = { reading = readExpensesCsv(state, files, scenario) }) { Text(t.importCsv) }
         OutlinedButton(onClick = { exportExpensesCsv(state, files, scenario) }, enabled = state.expenses.isNotEmpty()) { Text(t.exportCsv) }
         Button(onClick = { editing = Expense(name = "", scenarioId = scenario.id, vatRate = state.settings.vatRates.firstOrNull() ?: BigDecimal.ZERO) }) {
             Icon(Icons.Filled.Add, null)
@@ -194,20 +200,82 @@ fun ExpensesScreen(state: AppState, files: FileDialogs) {
     deleting?.let { e ->
         ConfirmDialog(t.confirmDeleteExpense(e.name), t.delete, t, onConfirm = { state.deleteExpense(e) }, onDismiss = { deleting = null })
     }
-    if (importProblems.isNotEmpty()) {
+    reading?.import?.let { ImportDialog(state, scenario, it) { reading = null } }
+    reading?.problems?.takeIf { it.isNotEmpty() }?.let { problems ->
         AlertDialog(
-            onDismissRequest = { importProblems = emptyList() },
+            onDismissRequest = { reading = null },
             title = { Text(t.importCsv) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(t.importFailed)
                     Spacer(Modifier.height(8.dp))
-                    importProblems.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                    problems.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 }
             },
-            confirmButton = { TextButton(onClick = { importProblems = emptyList() }) { Text(t.close) } },
+            confirmButton = { TextButton(onClick = { reading = null }) { Text(t.close) } },
         )
     }
+}
+
+/** What a CSV file would do to the scenario. Nothing is saved before the button is pressed. */
+@Composable
+fun ImportDialog(state: AppState, scenario: Scenario, import: ExpenseImport, onDismiss: () -> Unit) {
+    val t = state.strings
+    val f = state.formats
+    var choice by remember { mutableStateOf(ExistingRows.KEEP) }
+    val count = import.toSave(choice).size
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(t.importCsv) },
+        text = {
+            Column {
+                Text(t.importPreview)
+                Text(t.importCounts(import.new.size, import.existing.size - import.changed.size, import.changed.size), style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(Modifier.heightIn(max = 300.dp)) {
+                    items(import.rows) { r ->
+                        val e = r.row.expense
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Row {
+                                Text(e.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (e.type == CostType.FIXED) f.money(e.amount) + " " + t.periodAdverb(e.period) else t.percentOfRevenue(f.percent(e.percentOfRevenue)))
+                            }
+                            Text(
+                                when {
+                                    r.isNew -> t.importNew
+                                    r.changes.isEmpty() -> t.importSame
+                                    else -> t.importChanged(r.changes.joinToString(", ") { columnName(it, t) })
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+                if (import.existing.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(t.importExisting, style = MaterialTheme.typography.titleSmall)
+                    Column(Modifier.selectableGroup()) {
+                        listOf(ExistingRows.KEEP to t.importKeep, ExistingRows.UPDATE to t.importUpdate, ExistingRows.ADD to t.importAdd).forEach { (value, label) ->
+                            Row(
+                                Modifier.fillMaxWidth().selectable(choice == value, role = Role.RadioButton) { choice = value }.padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = choice == value, onClick = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(label)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { saveImport(state, scenario, import, choice); onDismiss() }, enabled = count > 0) { Text(t.importConfirm(count)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(t.cancel) } },
+    )
 }
 
 /** Adds or edits an expense. Numbers are validated as the user types; Save is enabled only when all are valid. */

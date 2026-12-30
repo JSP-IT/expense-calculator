@@ -123,7 +123,17 @@ interface Strings {
     fun confirmDeleteExpense(name: String): String
     val importCsv: String
     val exportCsv: String
-    fun imported(n: Int): String
+    fun imported(added: Int, updated: Int): String
+    val importPreview: String
+    fun importCounts(new: Int, same: Int, changed: Int): String
+    val importNew: String
+    val importSame: String
+    fun importChanged(columns: String): String
+    val importExisting: String
+    val importKeep: String
+    val importUpdate: String
+    val importAdd: String
+    fun importConfirm(n: Int): String
     val importFailed: String
     fun importLine(line: Int, message: String): String
     val noMatches: String
@@ -135,6 +145,10 @@ interface Strings {
     val errorTooLarge: String
     fun errorDecimals(max: Int): String
     val errorPercentRange: String
+    val errorMonthRange: String
+    val errorNoHeader: String
+    val errorMissingColumn: String
+    val errorOpenQuote: String
     fun errorTooLong(max: Int): String
     val errorNameTaken: String
     fun errorUnknownValue(value: String): String
@@ -340,7 +354,17 @@ object En : Strings {
     override fun confirmDeleteExpense(name: String) = "Delete the expense \"$name\"?"
     override val importCsv = "Import CSV"
     override val exportCsv = "Export CSV"
-    override fun imported(n: Int) = if (n == 1) "Imported 1 expense." else "Imported $n expenses."
+    override fun imported(added: Int, updated: Int) = "Expenses added: $added, updated: $updated."
+    override val importPreview = "Nothing has been saved yet. Check what the file does to this scenario."
+    override fun importCounts(new: Int, same: Int, changed: Int) = "New: $new · already here: $same · here with other values: $changed"
+    override val importNew = "New"
+    override val importSame = "Already here with the same values"
+    override fun importChanged(columns: String) = "Already here with another value: $columns"
+    override val importExisting = "Expenses that this scenario already has by name"
+    override val importKeep = "Leave them as they are"
+    override val importUpdate = "Update them from the file"
+    override val importAdd = "Add them once more"
+    override fun importConfirm(n: Int) = "Import ($n)"
     override val importFailed = "Nothing was imported. Fix these rows and try again:"
     override fun importLine(line: Int, message: String) = "Line $line: $message"
     override val noMatches = "No expenses match the filters."
@@ -351,6 +375,10 @@ object En : Strings {
     override val errorTooLarge = "Too large"
     override fun errorDecimals(max: Int) = "At most $max decimals"
     override val errorPercentRange = "Must be between 0 and 100"
+    override val errorMonthRange = "Must be a month from 1 to 12"
+    override val errorNoHeader = "The file is empty"
+    override val errorMissingColumn = "The file does not have this column"
+    override val errorOpenQuote = "A quotation mark (\") is opened but never closed"
     override fun errorTooLong(max: Int) = "At most $max characters"
     override val errorNameTaken = "This name is already in use"
     override fun errorUnknownValue(value: String) = "Unknown value \"$value\""
@@ -572,7 +600,17 @@ object Fi : Strings {
     override fun confirmDeleteExpense(name: String) = "Poistetaanko kulu \"$name\"?"
     override val importCsv = "Tuo CSV"
     override val exportCsv = "Vie CSV"
-    override fun imported(n: Int) = if (n == 1) "Tuotiin 1 kulu." else "Tuotiin $n kulua."
+    override fun imported(added: Int, updated: Int) = "Kuluja lisätty: $added, päivitetty: $updated."
+    override val importPreview = "Mitään ei ole vielä tallennettu. Tarkista, mitä tiedosto tekee tälle skenaariolle."
+    override fun importCounts(new: Int, same: Int, changed: Int) = "Uusia: $new · on jo: $same · on jo eri arvoilla: $changed"
+    override val importNew = "Uusi"
+    override val importSame = "On jo samoilla arvoilla"
+    override fun importChanged(columns: String) = "On jo, mutta eri arvo: $columns"
+    override val importExisting = "Kulut, joiden nimi on jo tässä skenaariossa"
+    override val importKeep = "Jätä ne ennalleen"
+    override val importUpdate = "Päivitä ne tiedostosta"
+    override val importAdd = "Lisää ne toiseen kertaan"
+    override fun importConfirm(n: Int) = "Tuo ($n)"
     override val importFailed = "Mitään ei tuotu. Korjaa nämä rivit ja yritä uudelleen:"
     override fun importLine(line: Int, message: String) = "Rivi $line: $message"
     override val noMatches = "Hakuehtoja vastaavia kuluja ei löytynyt."
@@ -583,6 +621,10 @@ object Fi : Strings {
     override val errorTooLarge = "Liian suuri"
     override fun errorDecimals(max: Int) = "Enintään $max desimaalia"
     override val errorPercentRange = "Oltava välillä 0–100"
+    override val errorMonthRange = "Oltava kuukausi 1–12"
+    override val errorNoHeader = "Tiedosto on tyhjä"
+    override val errorMissingColumn = "Tiedostossa ei ole tätä saraketta"
+    override val errorOpenQuote = "Lainausmerkki (\") on avattu, mutta sitä ei ole suljettu"
     override fun errorTooLong(max: Int) = "Enintään $max merkkiä"
     override val errorNameTaken = "Nimi on jo käytössä"
     override fun errorUnknownValue(value: String) = "Tuntematon arvo \"$value\""
