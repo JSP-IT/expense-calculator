@@ -12,7 +12,7 @@ import java.sql.DriverManager
  */
 class Database private constructor(val connection: Connection, val path: Path?) : AutoCloseable {
     companion object {
-        val MIGRATIONS = listOf("001_initial.sql")
+        val MIGRATIONS = listOf("001_initial.sql", "002_unit_costs.sql")
 
         /** Opens (and creates) the database file. The file is readable only by the current user where supported. */
         fun open(path: Path): Database {

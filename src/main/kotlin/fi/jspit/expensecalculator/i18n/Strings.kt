@@ -15,6 +15,7 @@ interface Strings {
     // Navigation
     val navOverview: String
     val navExpenses: String
+    val navUnitCosts: String
     val navScenarios: String
     val navCompare: String
     val navCategories: String
@@ -128,6 +129,39 @@ interface Strings {
     fun importLine(line: Int, message: String): String
     val noMatches: String
 
+    // Unit costs
+    val unitCostsTitle: String
+    val unitCostsIntro: String
+    val addUnitCost: String
+    val editUnitCost: String
+    val noUnitCosts: String
+    val unitCostsNeedExpenses: String
+    val exportUnitCosts: String
+    val exportUnitCostsHint: String
+    val exportThis: String
+    val unitKind: String
+    val unitKindHour: String
+    val unitKindUnit: String
+    val fieldUnit: String
+    val fieldUnitHint: String
+    val fieldHoursPerMonth: String
+    val fieldHoursPerMonthHint: String
+    val fieldUnitsPerMonth: String
+    val fieldUnitsPerMonthHint: String
+    val unitCostExpenses: String
+    val unitCostChooseExpenses: String
+    fun unitCostTooManyExpenses(max: Int): String
+    fun unitCostFormula(monthly: String, units: String, unit: String): String
+    fun unitCostExcluded(n: Int): String
+    fun unitCostDependsOnRevenue(revenue: String): String
+    val unitCostWithVat: String
+    val unitCostWithoutVat: String
+    val unitCostNothing: String
+    val excludedNow: String
+    fun confirmDeleteUnitCost(name: String): String
+    fun perUnit(amount: String, unit: String): String
+    val errorPositive: String
+
     // Validation
     val errorRequired: String
     val errorNumber: String
@@ -224,6 +258,7 @@ object En : Strings {
     override val tagline = "Operating costs, break-even and scenarios"
     override val navOverview = "Overview"
     override val navExpenses = "Expenses"
+    override val navUnitCosts = "Unit costs"
     override val navScenarios = "Scenarios"
     override val navCompare = "Compare"
     override val navCategories = "Categories"
@@ -345,6 +380,43 @@ object En : Strings {
     override fun importLine(line: Int, message: String) = "Line $line: $message"
     override val noMatches = "No expenses match the filters."
 
+    override val unitCostsTitle = "Unit costs"
+    override val unitCostsIntro =
+        "What one working hour or one unit costs you: chosen expenses divided by the hours or units of a month. This is " +
+            "your cost, not a selling price."
+    override val addUnitCost = "Add unit cost"
+    override val editUnitCost = "Edit unit cost"
+    override val noUnitCosts = "No unit costs in this scenario yet."
+    override val unitCostsNeedExpenses = "Add the expenses of the scenario first."
+    override val exportUnitCosts = "Export for a quotation"
+    override val exportUnitCostsHint =
+        "Saves the ticked costs in a file that Quotation Calculator imports into a draft quotation. The file has the " +
+            "costs, how they were calculated and the names of the expenses, but not the amounts of single expenses."
+    override val exportThis = "Export"
+    override val unitKind = "Cost of one"
+    override val unitKindHour = "Hour"
+    override val unitKindUnit = "Other unit"
+    override val fieldUnit = "Unit"
+    override val fieldUnitHint = "For example pcs, delivery or m²."
+    override val fieldHoursPerMonth = "Hours per month"
+    override val fieldHoursPerMonthHint = "Hours you can charge or use in an average month, not all the hours paid."
+    override val fieldUnitsPerMonth = "Units per month"
+    override val fieldUnitsPerMonthHint = "How many you make or sell in an average month."
+    override val unitCostExpenses = "Expenses of this cost"
+    override val unitCostChooseExpenses = "Choose at least one expense"
+    override fun unitCostTooManyExpenses(max: Int) = "At most $max expenses"
+    override fun unitCostFormula(monthly: String, units: String, unit: String) = "$monthly per month ÷ $units $unit"
+    override fun unitCostExcluded(n: Int) =
+        if (n == 1) "1 chosen expense is excluded and not counted." else "$n chosen expenses are excluded and not counted."
+    override fun unitCostDependsOnRevenue(revenue: String) = "Variable expenses at the expected revenue of $revenue per month."
+    override val unitCostWithVat = "Includes the VAT of purchases (not VAT registered)"
+    override val unitCostWithoutVat = "Without VAT"
+    override val unitCostNothing = "Nothing to export: the cost is zero or too large."
+    override val excludedNow = "excluded"
+    override fun confirmDeleteUnitCost(name: String) = "Delete the unit cost \"$name\"? The expenses stay."
+    override fun perUnit(amount: String, unit: String) = "$amount / $unit"
+    override val errorPositive = "Must be greater than zero"
+
     override val errorRequired = "Required"
     override val errorNumber = "Enter a number, for example 1250.50"
     override val errorNegative = "Must not be negative"
@@ -456,6 +528,7 @@ object Fi : Strings {
     override val tagline = "Toimintakulut, kannattavuusraja ja skenaariot"
     override val navOverview = "Yleiskuva"
     override val navExpenses = "Kulut"
+    override val navUnitCosts = "Yksikkökulut"
     override val navScenarios = "Skenaariot"
     override val navCompare = "Vertailu"
     override val navCategories = "Kategoriat"
@@ -576,6 +649,43 @@ object Fi : Strings {
     override val importFailed = "Mitään ei tuotu. Korjaa nämä rivit ja yritä uudelleen:"
     override fun importLine(line: Int, message: String) = "Rivi $line: $message"
     override val noMatches = "Hakuehtoja vastaavia kuluja ei löytynyt."
+
+    override val unitCostsTitle = "Yksikkökulut"
+    override val unitCostsIntro =
+        "Mitä yksi työtunti tai yksi yksikkö maksaa sinulle: valitut kulut jaettuna kuukauden tunneilla tai määrällä. " +
+            "Tämä on oma kustannuksesi, ei myyntihinta."
+    override val addUnitCost = "Lisää yksikkökulu"
+    override val editUnitCost = "Muokkaa yksikkökulua"
+    override val noUnitCosts = "Tässä skenaariossa ei ole vielä yksikkökuluja."
+    override val unitCostsNeedExpenses = "Lisää ensin skenaarion kulut."
+    override val exportUnitCosts = "Vie tarjousta varten"
+    override val exportUnitCostsHint =
+        "Tallentaa valitut yksikkökulut tiedostoon, jonka Tarjouslaskuri tuo tarjousluonnokseen. Tiedostossa ovat " +
+            "yksikkökulut, niiden laskentatapa ja kulujen nimet, mutta ei yksittäisten kulujen summia."
+    override val exportThis = "Vie"
+    override val unitKind = "Mitä lasketaan"
+    override val unitKindHour = "Tunti"
+    override val unitKindUnit = "Muu yksikkö"
+    override val fieldUnit = "Yksikkö"
+    override val fieldUnitHint = "Esimerkiksi kpl, toimitus tai m²."
+    override val fieldHoursPerMonth = "Tunteja kuukaudessa"
+    override val fieldHoursPerMonthHint = "Tunnit, jotka voit laskuttaa tai käyttää keskimääräisenä kuukautena, ei kaikkia maksettuja tunteja."
+    override val fieldUnitsPerMonth = "Määrä kuukaudessa"
+    override val fieldUnitsPerMonthHint = "Kuinka monta teet tai myyt keskimääräisenä kuukautena."
+    override val unitCostExpenses = "Mukaan laskettavat kulut"
+    override val unitCostChooseExpenses = "Valitse vähintään yksi kulu"
+    override fun unitCostTooManyExpenses(max: Int) = "Enintään $max kulua"
+    override fun unitCostFormula(monthly: String, units: String, unit: String) = "$monthly kuukaudessa ÷ $units $unit"
+    override fun unitCostExcluded(n: Int) =
+        if (n == 1) "1 valittu kulu on jätetty pois laskelmista eikä sitä lasketa mukaan." else "$n valittua kulua on jätetty pois laskelmista eikä niitä lasketa mukaan."
+    override fun unitCostDependsOnRevenue(revenue: String) = "Muuttuvat kulut on laskettu arvioidulla myynnillä $revenue kuukaudessa."
+    override val unitCostWithVat = "Sisältää ostojen alv:n (ei arvonlisäverovelvollinen)"
+    override val unitCostWithoutVat = "Ilman alv:tä"
+    override val unitCostNothing = "Ei vietävää: kulu on nolla tai liian suuri."
+    override val excludedNow = "ei mukana"
+    override fun confirmDeleteUnitCost(name: String) = "Poistetaanko yksikkökulu \"$name\"? Kulut säilyvät."
+    override fun perUnit(amount: String, unit: String) = "$amount / $unit"
+    override val errorPositive = "Oltava suurempi kuin nolla"
 
     override val errorRequired = "Pakollinen"
     override val errorNumber = "Anna luku, esimerkiksi 1250,50"

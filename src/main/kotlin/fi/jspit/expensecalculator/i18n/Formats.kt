@@ -54,6 +54,15 @@ class Formats(val language: Language) {
         return if (language == Language.FI) "$sign$digits\u00A0€" else "$sign€$digits"
     }
 
+    /** A cost per unit with two to four decimals: `38,43 €`, `1,1357 €`. */
+    fun unitCost(value: BigDecimal): String {
+        val rounded = value.setScale(4, RoundingMode.HALF_UP)
+        return money(rounded, rounded.stripTrailingZeros().scale().coerceIn(2, 4))
+    }
+
+    /** A plain number of hours or units, grouped, without trailing zeros: `1 850`, `162,5`. */
+    fun number(value: BigDecimal): String = grouped(value, value.stripTrailingZeros().scale().coerceIn(0, 4))
+
     /** Money without decimals, for chart axes and compact cards. */
     fun moneyShort(value: BigDecimal): String = money(value, 0)
 

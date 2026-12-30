@@ -11,12 +11,14 @@ import fi.jspit.expensecalculator.domain.Category
 import fi.jspit.expensecalculator.domain.Expense
 import fi.jspit.expensecalculator.domain.Scenario
 import fi.jspit.expensecalculator.domain.ScenarioResult
+import fi.jspit.expensecalculator.domain.UnitCost
+import fi.jspit.expensecalculator.domain.UnitCostResult
 import fi.jspit.expensecalculator.i18n.Formats
 import fi.jspit.expensecalculator.i18n.Strings
 import fi.jspit.expensecalculator.i18n.stringsFor
 import java.nio.file.Path
 
-enum class Screen { OVERVIEW, EXPENSES, SCENARIOS, COMPARE, CATEGORIES, SETTINGS }
+enum class Screen { OVERVIEW, EXPENSES, UNIT_COSTS, SCENARIOS, COMPARE, CATEGORIES, SETTINGS }
 
 /**
  * The state of the whole app. Every change goes through the repository first and then reloads what is shown, so
@@ -37,6 +39,8 @@ class AppState(val repo: Repository, val dataFile: Path?, val version: String) {
     var expenses by mutableStateOf(emptyList<Expense>())
         private set
     var result by mutableStateOf<ScenarioResult?>(null)
+        private set
+    var unitCosts by mutableStateOf(emptyList<UnitCostResult>())
         private set
     var message by mutableStateOf<String?>(null)
     var compareIds by mutableStateOf(emptyList<Long>())
@@ -65,6 +69,7 @@ class AppState(val repo: Repository, val dataFile: Path?, val version: String) {
         val s = selected
         expenses = if (s != null) repo.expenses(s.id) else emptyList()
         result = s?.let { Calculator.calculate(it, expenses) }
+        unitCosts = if (s != null) repo.unitCosts(s.id).map { Calculator.unitCost(s, expenses, it) } else emptyList()
     }
 
     fun select(id: Long) {
@@ -112,6 +117,10 @@ class AppState(val repo: Repository, val dataFile: Path?, val version: String) {
     fun deleteExpense(e: Expense) = change(strings.deleted) { repo.deleteExpense(e.id) }
 
     fun setIncluded(e: Expense, included: Boolean) = change { repo.setIncluded(e.id, included) }
+
+    fun saveUnitCost(u: UnitCost) = change(strings.saved) { repo.saveUnitCost(u) }
+
+    fun deleteUnitCost(u: UnitCost) = change(strings.deleted) { repo.deleteUnitCost(u.id) }
 
     fun loadSampleData() = change(strings.sampleLoaded) {
         val first = SampleData.load(repo, settings.language)

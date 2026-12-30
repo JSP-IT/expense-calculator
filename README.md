@@ -47,6 +47,8 @@ Everything is stored locally in one file on your computer. No accounts, cloud se
 - **Break-even analysis**: break-even revenue per month and year, break-even number of sales from an average sale
   price, contribution margin, margin of safety and a break-even chart.
 - **Revenue requirement**: the revenue (with and without VAT) needed for a target profit.
+- **Unit costs**: what one hour, piece or delivery costs, counted from the expenses you choose and the hours or units of a
+  month. Export the ones you choose for a draft quotation in Quotation Calculator.
 - **Scenarios**: keep alternative plans side by side, duplicate a scenario to try a change, and **compare** two
   to four scenarios with differences against a baseline.
 - **Charts**: costs by category, payments by month, break-even and scenario comparison, each with a text
@@ -71,6 +73,8 @@ Everything is stored locally in one file on your computer. No accounts, cloud se
 | Overview (Finnish, dark theme) | Expenses (Finnish, dark theme) |
 | ![Settings in Finnish, dark theme](docs/screenshots/settings-dark-fi.png) | ![Welcome page of a new installation](docs/screenshots/welcome.png) |
 | Settings (Finnish, dark theme) | Welcome page |
+| ![Cost of an opening hour and of one sale](docs/screenshots/unit-costs.png) | |
+| Unit costs | |
 
 ## Installation
 
@@ -109,7 +113,10 @@ Intel Macs and other processor architectures can [build the app from source](#bu
    needed for the target profit, with charts.
 4. **Try alternatives**: *Duplicate* a scenario, change it (a second employee, bigger premises, a price change)
    and **compare** the scenarios side by side.
-5. **Export**: a PDF summary of a scenario or a comparison, or the expenses as CSV for a spreadsheet. Import
+5. **Count a unit cost** (*Unit costs → Add unit cost*): choose the expenses that belong to it and give the hours or units
+   of a month, for example the hours you can invoice. *Export for a quotation* saves the ones you choose as a file for
+   [Quotation Calculator](#integrations-with-other-jsp-it-applications).
+6. **Export**: a PDF summary of a scenario or a comparison, or the expenses as CSV for a spreadsheet. Import
    expenses from CSV in the same format (see [CSV format](#csv-format)).
 
 ### CSV format
@@ -145,7 +152,7 @@ default and the way everyone uses it.
 | Offline | Supported | Needs no network at all after the package has been downloaded. |
 | Isolated | Not applicable | A setting for servers. This app never opens a network connection, so there is nothing to turn off. |
 | Headless | Not supported | Planning is done on the screen, and the results already come out as CSV and PDF files. |
-| Suite-integrated | Partially supported | Installed from the download page of the suite's dashboard, and exchanges a CSV file with Cashflow Planner. There is no shared sign-in and no data connection. |
+| Suite-integrated | Partially supported | Installed from the download page of the suite's dashboard, and exchanges files with Cashflow Planner and Quotation Calculator. There is no shared sign-in and no data connection. |
 
 | | |
 |---|---|
@@ -162,6 +169,7 @@ default and the way everyone uses it.
 - **No internet**: no effect.
 - **The suite's dashboard is away**: no effect; only the download page is there.
 - **Cashflow Planner is away**: the exported CSV file waits until you import it.
+- **Quotation Calculator is away**: the exported unit cost file waits until you import it.
 - **The computer breaks**: the scenarios are lost without a backup. The app does not make one by itself.
 
 ### Examples
@@ -178,11 +186,12 @@ from a synchronized folder. How the modes work in the whole suite:
 
 ## Integrations with other JSP-IT applications
 
-The app works without any other application. It has one integration, a CSV file that you export and import yourself:
+The app works without any other application. Its integrations are files that you export and import yourself:
 
 | Application | Integration | Data exchanged | Requirements |
 |---|---|---|---|
 | Cashflow Planner | Expense CSV, from this app | The expenses of a scenario. The fixed, included ones become planned payments. | Cashflow Planner 0.4.0 or later |
+| Quotation Calculator | Unit cost file, from this app | The unit and hourly costs that you choose: name, unit, cost, VAT, and how each was counted | A version of Quotation Calculator that has *Import costs* |
 | Cashflow Planner | Expense CSV, to this app | Monthly, quarterly and yearly payments, as fixed expenses | Cashflow Planner 0.1.1 or later |
 
 **Your running costs into the cash plan.** Export the expenses as CSV, in Finnish or English, and choose
@@ -197,10 +206,19 @@ expense's name, so keep the names unique within a scenario. See
 with VAT 0 %, so correct the VAT of the expenses where you deduct it. Every import here adds the rows as new expenses, so
 importing the same file twice makes them twice.
 
-- **Settings, sign-in and roles**: none here. Importing in Cashflow Planner needs the right to edit the plan.
+**Your costs into a quotation.** Choose *Unit costs → Export for a quotation* here and *Import costs* in a draft of
+[Quotation Calculator](https://github.com/JSP-IT/quotation-calculator). It shows what each cost would change before it
+saves anything, and keeps the cost apart from the selling price. Each cost has an identifier that stays when you rename or
+recalculate it, so a new file updates the same row. The file has the names of the expenses and their total, but not the
+amount of a single expense, such as a person's salary. The format is defined in one place:
+[the unit cost file](https://github.com/JSP-IT/quotation-calculator/blob/main/docs/unit-cost-file.md).
+
+- **Settings, sign-in and roles**: none here. Importing in Cashflow Planner needs the right to edit the plan, and importing
+  in Quotation Calculator needs a user there.
 - **Who owns the data**: each app owns its own. The file is a copy, and neither app changes the other.
 - **Limits**: the file has the expenses, not the revenue, VAT registration or target profit of the scenario. Cashflow
-  Planner leaves out variable expenses, because it needs an amount and a day.
+  Planner leaves out variable expenses, because it needs an amount and a day. Quotation Calculator does not notice a changed
+  cost before you import a new file.
 
 How the apps of the suite work together:
 [app connections](https://github.com/JSP-IT/jsp-business-suite/blob/main/docs/app-connections.md).
@@ -227,6 +245,9 @@ payment month and the advertising every third month.
 
 **VAT.** Rent of 1 255 € including 25.5 % VAT costs a VAT-registered business 1 255 ÷ 1.255 = **1 000 €**; a
 business that is not VAT registered pays the full 1 255 €.
+
+**Cost of an hour.** Salary, employer contributions, a van and insurance cost 4 670 € a month, and 140 hours can be
+invoiced: 4 670 ÷ 140 = **33.3571 €** per hour. This is a cost, not a price.
 
 **Comparing scenarios.** The example café makes 589.67 € a month today. A second employee adds 1 325 € of fixed
 costs, but the longer opening hours are expected to bring 4 000 € more revenue, so the profit grows to
@@ -271,6 +292,7 @@ flowchart LR
   R --> D[(SQLite file<br/>sqlite-jdbc)]
   S --> C[Calculator<br/>BigDecimal]
   UI --> X[CSV import/export]
+  UI --> U[Unit cost file<br/>JSON]
   UI --> P[PDF report<br/>Apache PDFBox]
   P --> C
 ```
@@ -281,7 +303,7 @@ flowchart LR
   pure functions with exact decimal arithmetic.
 - `data/`: SQLite storage with numbered migrations in `src/main/resources/db`, the repository (bound parameters
   only), settings, the data folder and the example data.
-- `io/`: CSV import and export, and PDF reports drawn with Apache PDFBox and the standard Helvetica font.
+- `io/`: CSV import and export, the unit cost file, and PDF reports drawn with Apache PDFBox and the standard Helvetica font.
 - `i18n/`: English and Finnish texts behind one interface (a missing translation does not compile) and number
   formats and parsing for both languages.
 - `ui/`: screens, dialogs, charts drawn on a Canvas, and the light and dark themes.

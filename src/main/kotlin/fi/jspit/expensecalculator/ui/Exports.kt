@@ -2,11 +2,14 @@ package fi.jspit.expensecalculator.ui
 
 import fi.jspit.expensecalculator.domain.Calculator
 import fi.jspit.expensecalculator.domain.Scenario
+import fi.jspit.expensecalculator.domain.UnitCostResult
 import fi.jspit.expensecalculator.io.Csv
 import fi.jspit.expensecalculator.io.PdfReport
+import fi.jspit.expensecalculator.io.UnitCostFile
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Instant
 
 /** A file name made of letters, digits and dashes. */
 fun safeFileName(name: String): String =
@@ -51,6 +54,18 @@ fun exportExpensesCsv(state: AppState, files: FileDialogs, scenario: Scenario) {
     state.change {
         val text = Csv.export(state.repo.expenses(scenario.id), state.categories, state.settings.language)
         val path = withExtension(target, "csv")
+        Files.writeString(path, text, StandardCharsets.UTF_8)
+        state.message = t.savedTo(path.toString())
+    }
+}
+
+/** Saves [costs] of [scenario] in the file that Quotation Calculator imports into a draft quotation. */
+fun exportUnitCosts(state: AppState, files: FileDialogs, scenario: Scenario, costs: List<UnitCostResult>) {
+    val t = state.strings
+    val target = files.save(t.exportUnitCosts, safeFileName(t.unitCostsTitle + " " + scenario.name) + ".json") ?: return
+    state.change {
+        val text = UnitCostFile.write(scenario, costs, state.version, Instant.now())
+        val path = withExtension(target, "json")
         Files.writeString(path, text, StandardCharsets.UTF_8)
         state.message = t.savedTo(path.toString())
     }

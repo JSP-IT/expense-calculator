@@ -24,6 +24,9 @@ JDK 21 is needed. Details: [CONTRIBUTING.md](../CONTRIBUTING.md).
   synchronization.
 - **The expense CSV is a contract** with Cashflow Planner, in both directions (`io/Csv.kt`). Do not rename columns or
   change their values. Cashflow Planner recognises an expense by its name.
+- **The unit cost file is a contract** with Quotation Calculator (`io/UnitCostFile.kt`). It is defined only in that app's
+  [docs/unit-cost-file.md](https://github.com/JSP-IT/quotation-calculator/blob/main/docs/unit-cost-file.md), and
+  `src/test/resources/unit-costs-v1.json` is the same file in both repositories. The identifier of a cost never changes.
 - **Integrations are optional** and never advertised before they exist. If the app ever sends records to another app, it
   must go one way, with stable ids and an idempotency key.
 - **Money and percentages** are `BigDecimal`, never `Double`, and rounded only for display and export. A changed rule
