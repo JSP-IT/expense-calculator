@@ -86,13 +86,14 @@ object Csv {
 
     /** One problem in an imported file; [line] is the line number in the file (the header is line 1). */
     data class Problem(val line: Int, val column: Column?, val kind: Kind, val detail: String = "") {
-        enum class Kind { NO_HEADER, MISSING_COLUMN, REQUIRED, INVALID_NUMBER, NEGATIVE, TOO_LARGE, TOO_MANY_DECIMALS, OUT_OF_RANGE, UNKNOWN_VALUE, TOO_LONG, TOO_MANY_ROWS }
+        enum class Kind { NO_HEADER, MISSING_COLUMN, OPEN_QUOTE, REQUIRED, INVALID_NUMBER, NEGATIVE, TOO_LARGE, TOO_MANY_DECIMALS, OUT_OF_RANGE, UNKNOWN_VALUE, TOO_LONG, TOO_MANY_ROWS }
     }
 
     /** An imported expense row; the category is a name that may not exist yet. */
     data class Row(val expense: Expense, val categoryName: String?)
 
-    data class ImportResult(val rows: List<Row>, val problems: List<Problem>) {
+    /** [columns] are the ones that the file has. */
+    data class ImportResult(val rows: List<Row>, val problems: List<Problem>, val columns: Set<Column> = emptySet()) {
         val ok get() = problems.isEmpty()
     }
 
@@ -106,7 +107,9 @@ object Csv {
         val content = text.removePrefix(BOM.toString())
         val firstLine = content.lineSequence().firstOrNull().orEmpty()
         val d = if (firstLine.count { it == ';' } >= firstLine.count { it == ',' } && firstLine.contains(';')) ';' else ','
-        val records = parseRecords(content, d)
+        val (records, openQuote) = parseRecords(content, d)
+        // Without its closing quote, a field swallows the rest of the file, and the rows in it would be lost.
+        if (openQuote != null) return ImportResult(emptyList(), listOf(Problem(openQuote, null, Problem.Kind.OPEN_QUOTE)))
         // A semicolon-separated file comes from a decimal-comma locale: "1,500" is one and a half, not 1500.
         val numberLanguage = if (d == ';') Language.FI else language
         if (records.isEmpty()) return ImportResult(emptyList(), listOf(Problem(1, null, Problem.Kind.NO_HEADER)))
@@ -219,7 +222,7 @@ object Csv {
             }
             problems += rowProblems
         }
-        return ImportResult(if (problems.isEmpty()) rows else emptyList(), problems)
+        return ImportResult(if (problems.isEmpty()) rows else emptyList(), problems, Column.entries.filterTo(mutableSetOf()) { index.getValue(it) >= 0 })
     }
 
     private fun normalize(s: String) = s.trim().removePrefix(BOM.toString()).lowercase()
@@ -229,14 +232,18 @@ object Csv {
 
     private data class Record(val line: Int, val fields: List<String>)
 
-    /** RFC 4180 parsing: quoted fields may contain delimiters, doubled quotes and line breaks. */
-    private fun parseRecords(text: String, d: Char): List<Record> {
+    /**
+     * RFC 4180 parsing: quoted fields may contain delimiters, doubled quotes and line breaks. The second value is the line
+     * of a quote that is never closed, or null.
+     */
+    private fun parseRecords(text: String, d: Char): Pair<List<Record>, Int?> {
         val records = mutableListOf<Record>()
         var fields = mutableListOf<String>()
         val field = StringBuilder()
         var quoted = false
         var line = 1
         var recordStart = 1
+        var quoteLine = 1
         var i = 0
         while (i < text.length) {
             val ch = text[i]
@@ -248,7 +255,7 @@ object Csv {
                 }
             } else {
                 when (ch) {
-                    '"' -> quoted = true
+                    '"' -> { quoted = true; quoteLine = line }
                     d -> { fields.add(field.toString()); field.clear() }
                     '\r' -> {}
                     '\n' -> {
@@ -267,6 +274,6 @@ object Csv {
             fields.add(field.toString())
             records += Record(recordStart, fields)
         }
-        return records
+        return records to quoteLine.takeIf { quoted }
     }
 }

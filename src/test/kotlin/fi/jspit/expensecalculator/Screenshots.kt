@@ -8,16 +8,21 @@ import fi.jspit.expensecalculator.data.AppSettings
 import fi.jspit.expensecalculator.data.Database
 import fi.jspit.expensecalculator.data.Repository
 import fi.jspit.expensecalculator.data.ThemeMode
+import fi.jspit.expensecalculator.domain.Expense
 import fi.jspit.expensecalculator.i18n.Language
+import fi.jspit.expensecalculator.io.Csv
+import fi.jspit.expensecalculator.io.ExpenseImport
 import fi.jspit.expensecalculator.ui.App
 import fi.jspit.expensecalculator.ui.AppMark
 import fi.jspit.expensecalculator.ui.AppState
 import fi.jspit.expensecalculator.ui.AppTheme
 import fi.jspit.expensecalculator.ui.ExpenseDialog
+import fi.jspit.expensecalculator.ui.ImportDialog
 import fi.jspit.expensecalculator.ui.Screen
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
+import java.math.BigDecimal
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -69,6 +74,17 @@ fun main(args: Array<String>) {
             Box {
                 App(s, NoFiles)
                 AppTheme(ThemeMode.LIGHT) { ExpenseDialog(s, insurance) {} }
+            }
+        }
+        // The preview of a CSV file with a higher rent and a new expense.
+        val fi = language == Language.FI
+        val file = s.expenses.take(3).mapIndexed { i, e -> if (i == 0) e.copy(amount = e.amount + BigDecimal(100)) else e } +
+            Expense(name = if (fi) "Terassin vuokra" else "Terrace rent", amount = BigDecimal(180), categoryId = s.expenses[0].categoryId)
+        val import = ExpenseImport.plan(Csv.import(Csv.export(file, s.categories, language), language), s.expenses, s.categories)
+        shot("import-preview", 1440, 860, dir) {
+            Box {
+                App(s, NoFiles)
+                AppTheme(ThemeMode.LIGHT) { ImportDialog(s, s.selected!!, import) {} }
             }
         }
         s.screen = Screen.UNIT_COSTS

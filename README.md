@@ -137,7 +137,11 @@ Coffee and ingredients,Materials,variable,,,,0,no,31,yes,
 In Finnish: `Nimi;Kategoria;Tyyppi;Summa;Jakso;Maksukuukausi;Alv %;Summa sisältää alv:n;Prosenttia myynnistä;Mukana;Muistiinpanot`
 with the values `kiinteä`/`muuttuva`, `kuukausittain`/`neljännesvuosittain`/`vuosittain` and `kyllä`/`ei`.
 
-If any row has a problem, nothing is imported and the app lists every problem with its line number.
+If any row has a problem, nothing is imported and the app lists every problem with its line number. Otherwise a **preview**
+shows what the file does before anything is saved: which expenses are new, and which ones the scenario already has by name,
+with the same or with other values. Choose whether those are left as they are, updated from the file or added once more.
+
+![Preview of a CSV import with new, unchanged and changed expenses](docs/screenshots/import-preview.png)
 
 Cashflow Planner reads and writes the same format: see
 [Integrations with other JSP-IT applications](#integrations-with-other-jsp-it-applications).
@@ -206,8 +210,8 @@ expense's name, so keep the names unique within a scenario. See
 
 **The other way.** Recurring payments that you already have in Cashflow Planner can start a new scenario here: choose
 *Plan → To Expense Calculator* there, and import the file into an empty scenario here. The amounts come as they are paid,
-with VAT 0 %, so correct the VAT of the expenses where you deduct it. Every import here adds the rows as new expenses, so
-importing the same file twice makes them twice.
+with VAT 0 %, so correct the VAT of the expenses where you deduct it. If you import the file again, the preview finds the
+expenses by name. An update from the file would then also take its VAT 0 %.
 
 **Your costs into a quotation.** Choose *Unit costs → Export for a quotation* here and *Import costs* in a draft of
 [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator). It shows what each cost would change before it
