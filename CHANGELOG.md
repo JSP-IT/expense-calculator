@@ -8,9 +8,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
+- **Unit costs**: count what one hour, piece or delivery costs from the expenses you choose, and **export the costs for a
+  quotation**. Quotation Calculator imports the file into a draft, where the cost stays apart from the selling price. The file
+  tells the unit, the currency, whether VAT is included, and how each cost was counted. A backup made before the update can
+  still be opened: the database gets the new tables when the app starts.
 - **A preview of the CSV import.** Before anything is saved, the app shows which expenses are new and which ones the scenario
   already has by name, and what differs. Leave those as they are, update them from the file or add them once more. Before,
   importing the same file twice made every expense twice.
+
+### Changed
+
+- The README tells which operating modes there are and what happens when something is not available. It also tells that
+  the expense CSV goes both ways with Cashflow Planner, and how the two directions differ.
 
 ### Fixed
 
@@ -18,11 +27,6 @@ All notable changes to this project are documented in this file. The format is b
   a word.
 - The problems of a CSV file say what is wrong when a payment month is not from 1 to 12, a column is missing or the file is
   empty.
-
-### Changed
-
-- The README tells which operating modes there are and what happens when something is not available. It also tells that
-  the expense CSV goes both ways with Cashflow Planner, and how the two directions differ.
 
 ## [0.1.1] - 2026-12-13
 

@@ -65,6 +65,30 @@ data class Scenario(
     val updatedAt: String = "",
 )
 
+/** What a unit cost is counted for: a working hour, or another unit such as a piece or a delivery. */
+enum class CostUnitKind { HOUR, UNIT }
+
+/**
+ * What one hour or one unit costs the business: the chosen expenses of a scenario divided by the hours or units of
+ * an average month. It is a cost, never a selling price.
+ */
+data class UnitCost(
+    val id: Long = 0,
+    /** Stable identifier in exported files; given when the cost is first saved. */
+    val uid: String = "",
+    val scenarioId: Long = 0,
+    val name: String,
+    val kind: CostUnitKind = CostUnitKind.HOUR,
+    /** The unit as text; always [HOUR_UNIT] for hours. */
+    val unit: String = HOUR_UNIT,
+    val unitsPerMonth: BigDecimal,
+    val expenseIds: Set<Long> = emptySet(),
+) {
+    companion object {
+        const val HOUR_UNIT = "h"
+    }
+}
+
 data class ScenarioWithExpenses(val scenario: Scenario, val expenses: List<Expense>)
 
 /** Limits shared by the editor, CSV import and the database layer. */
@@ -76,4 +100,13 @@ object Limits {
     const val MAX_DESCRIPTION = 1000
     const val MAX_MONEY_DECIMALS = 2
     const val MAX_PERCENT_DECIMALS = 4
+
+    /** Unit costs, as docs/unit-cost-file.md of Quotation Calculator allows them. */
+    val MAX_UNITS: BigDecimal = BigDecimal("10000000")
+    val MAX_UNIT_COST: BigDecimal = BigDecimal("1000000000")
+    const val MAX_UNIT = 20
+    const val MAX_UNITS_DECIMALS = 4
+    const val MAX_UNIT_COST_DECIMALS = 4
+    const val MAX_UNIT_COSTS = 100
+    const val MAX_UNIT_COST_EXPENSES = 100
 }

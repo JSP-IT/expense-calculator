@@ -87,6 +87,8 @@ fun main(args: Array<String>) {
                 AppTheme(ThemeMode.LIGHT) { ImportDialog(s, s.selected!!, import) {} }
             }
         }
+        s.screen = Screen.UNIT_COSTS
+        shot("unit-costs", 1440, 800, dir) { App(s, NoFiles) }
         s.screen = Screen.SCENARIOS
         shot("scenarios", 1440, 860, dir) { App(s, NoFiles) }
         s.screen = Screen.COMPARE

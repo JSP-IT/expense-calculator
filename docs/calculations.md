@@ -59,6 +59,24 @@ and 0 %). Check the rates that apply to you.
 - If the variable share is 100 % or more, every extra sale costs at least as much as it brings in. There is no
   break-even point, and the app says so instead of showing a number.
 
+## Unit costs
+
+A unit cost tells what one hour, piece, delivery or other unit costs. It is counted from the expenses that you choose:
+
+- **Monthly cost** = the sum of the chosen expenses per month, counted as above: fixed ones as monthly equivalents, with or
+  without VAT as the scenario says, and variable ones as their share of the **expected revenue**. Excluded expenses are left
+  out.
+- **Unit cost** = monthly cost ÷ hours or units per month, rounded once to **4 decimals**, half away from zero.
+
+**Example:** a salary, employer contributions, a van and insurance of 4 670 € together, and 140 hours that can be invoiced:
+4 670 ÷ 140 = 33.35714… → **33.3571 €** per hour. For an hourly cost, count the hours you can invoice rather than all working
+hours; otherwise the quotations do not cover the rest.
+
+A unit cost is not a price: it has no profit in it, and an expense that belongs to no unit cost is not covered by any. The
+export for a quotation tells whether the costs include VAT (`vatIncluded` is true only for a business that is not VAT
+registered) and the VAT rate, when all the chosen expenses have the same one. See
+[the unit cost file](https://github.com/JSP-IT/quotation-calculator/blob/main/docs/unit-cost-file.md).
+
 ## Comparing scenarios
 
 The comparison calculates each scenario on its own and shows the key figures side by side. Differences are
@@ -71,7 +89,7 @@ calculated against the first chosen scenario (the baseline) from unrounded value
 - Inputs accept at most 2 decimals for money and 4 decimals for percentages.
 - Intermediate results keep full precision. Divisions (monthly equivalents, VAT, break-even) are calculated with
   34 significant digits.
-- Only displayed and exported values are rounded: money to cents, percentages to one decimal, half away from
+- Only displayed and exported values are rounded: money to cents, unit costs to 4 decimals, percentages to one decimal, half away from
   zero (0.005 → 0.01 and −0.005 → −0.01). Break-even sales are rounded up.
 - Because totals are calculated before rounding, a total can differ by a cent from the sum of the rounded rows
   shown above it. Twelve monthly equivalents of a 100 € annual cost (8.333… € each) still add up to exactly

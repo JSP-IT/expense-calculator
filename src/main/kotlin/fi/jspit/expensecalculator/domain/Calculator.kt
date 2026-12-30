@@ -75,6 +75,32 @@ data class ScenarioResult(
     val expenseCount: Int,
 )
 
+/** What one hour or unit costs, and what it was counted from. */
+data class UnitCostResult(
+    val unitCost: UnitCost,
+    /** The chosen expenses that are included in the calculations. */
+    val expenses: List<Expense>,
+    /** Chosen expenses that are left out because they are excluded in the scenario. */
+    val excluded: Int,
+    /** The monthly cost of [expenses], unrounded. */
+    val monthlyCost: BigDecimal,
+    /** [monthlyCost] divided by the units of a month, unrounded. */
+    val perUnit: BigDecimal,
+    /** Whether the cost includes the VAT of the purchases (a business that is not VAT registered cannot deduct it). */
+    val vatIncluded: Boolean,
+    /** The VAT rate that all [expenses] share, in percent; null with several rates or a percentage of revenue. */
+    val vatRate: BigDecimal?,
+) {
+    /** Whether part of the cost depends on the expected revenue. */
+    val dependsOnRevenue: Boolean get() = expenses.any { it.type == CostType.VARIABLE }
+
+    /** The cost as it is shown and exported: at most four decimals, half away from zero. */
+    val rounded: BigDecimal get() = perUnit.setScale(Limits.MAX_UNIT_COST_DECIMALS, RoundingMode.HALF_UP)
+
+    val exportable: Boolean
+        get() = rounded.signum() > 0 && rounded <= Limits.MAX_UNIT_COST && expenses.size <= Limits.MAX_UNIT_COST_EXPENSES
+}
+
 object Calculator {
     /**
      * The cost of a fixed expense for the business: without VAT when the business is VAT registered (it deducts
@@ -101,6 +127,28 @@ object Calculator {
             CostType.FIXED -> monthlyEquivalent(expense, vatRegistered)
             CostType.VARIABLE -> monthlyRevenue.multiply(percentToRatio(expense.percentOfRevenue), MC)
         }
+
+    /**
+     * What one hour or unit costs: the monthly cost of the chosen, included expenses divided by the hours or units of
+     * a month. Variable expenses count at the expected revenue of the scenario.
+     */
+    fun unitCost(scenario: Scenario, expenses: List<Expense>, unitCost: UnitCost): UnitCostResult {
+        val chosen = expenses.filter { it.id in unitCost.expenseIds }
+        val counted = chosen.filter { it.included }
+        val monthly = counted.fold(BigDecimal.ZERO) { sum, e ->
+            sum + monthlyCost(e, scenario.vatRegistered, scenario.expectedMonthlyRevenue)
+        }
+        val rates = counted.map { it.vatRate.stripTrailingZeros() }.distinct()
+        return UnitCostResult(
+            unitCost = unitCost,
+            expenses = counted,
+            excluded = chosen.size - counted.size,
+            monthlyCost = monthly,
+            perUnit = if (unitCost.unitsPerMonth.signum() > 0) monthly.divide(unitCost.unitsPerMonth, MC) else BigDecimal.ZERO,
+            vatIncluded = !scenario.vatRegistered,
+            vatRate = rates.singleOrNull()?.takeIf { counted.all { it.type == CostType.FIXED } },
+        )
+    }
 
     /** Whether a fixed expense is paid in [month] (1–12). */
     fun isPaidIn(expense: Expense, month: Int): Boolean {

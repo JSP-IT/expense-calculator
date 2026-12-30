@@ -1,9 +1,11 @@
 package fi.jspit.expensecalculator.data
 
 import fi.jspit.expensecalculator.domain.CostType
+import fi.jspit.expensecalculator.domain.CostUnitKind
 import fi.jspit.expensecalculator.domain.Expense
 import fi.jspit.expensecalculator.domain.Period
 import fi.jspit.expensecalculator.domain.Scenario
+import fi.jspit.expensecalculator.domain.UnitCost
 import fi.jspit.expensecalculator.i18n.Language
 import java.math.BigDecimal
 
@@ -91,6 +93,20 @@ object SampleData {
                 ),
             )
             addExpenses(current, baseExpenses)
+            // The first seven expenses are the premises and the people, which every opening hour needs.
+            val saved = expenses(current).map { it.id }
+            saveUnitCost(
+                UnitCost(
+                    scenarioId = current, name = if (fi) "Aukiolotunti" else "Opening hour",
+                    unitsPerMonth = BigDecimal("230"), expenseIds = saved.take(7).toSet(),
+                ),
+            )
+            saveUnitCost(
+                UnitCost(
+                    scenarioId = current, name = if (fi) "Yksi myynti" else "One sale", kind = CostUnitKind.UNIT,
+                    unit = if (fi) "kpl" else "pcs", unitsPerMonth = BigDecimal("1850"), expenseIds = saved.toSet(),
+                ),
+            )
 
             val second = saveScenario(
                 scenario(
