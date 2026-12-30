@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **Unit costs**: count what one hour, piece or delivery costs from the expenses you choose, and **export the costs for a
+  quotation**. Quotation Calculator imports the file into a draft, where the cost stays apart from the selling price. The file
+  tells the unit, the currency, whether VAT is included, and how each cost was counted. A backup made before the update can
+  still be opened: the database gets the new tables when the app starts.
+
 ### Changed
 
 - The README tells which operating modes there are and what happens when something is not available. It also tells that

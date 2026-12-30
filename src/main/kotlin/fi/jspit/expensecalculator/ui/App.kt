@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -54,6 +55,7 @@ private data class NavItem(val screen: Screen, val icon: ImageVector, val label:
 private val navItems = listOf(
     NavItem(Screen.OVERVIEW, Icons.Filled.Home) { it.navOverview },
     NavItem(Screen.EXPENSES, Icons.AutoMirrored.Filled.List) { it.navExpenses },
+    NavItem(Screen.UNIT_COSTS, Icons.Filled.Build) { it.navUnitCosts },
     NavItem(Screen.SCENARIOS, Icons.Filled.DateRange) { it.navScenarios },
     NavItem(Screen.COMPARE, Icons.Filled.ThumbUp) { it.navCompare },
     NavItem(Screen.CATEGORIES, Icons.Filled.Star) { it.navCategories },
@@ -102,6 +104,7 @@ fun App(state: AppState, files: FileDialogs) {
                                 when (state.screen) {
                                     Screen.OVERVIEW -> OverviewScreen(state)
                                     Screen.EXPENSES -> ExpensesScreen(state, files)
+                                    Screen.UNIT_COSTS -> UnitCostsScreen(state, files)
                                     Screen.SCENARIOS -> ScenariosScreen(state, files)
                                     Screen.COMPARE -> CompareScreen(state, files)
                                     Screen.CATEGORIES -> CategoriesScreen(state)
@@ -155,7 +158,7 @@ private fun TopBar(state: AppState) {
                 }
                 val scenarios = state.scenarios
                 val selected = state.selected
-                if (selected != null && state.screen in setOf(Screen.OVERVIEW, Screen.EXPENSES)) {
+                if (selected != null && state.screen in setOf(Screen.OVERVIEW, Screen.EXPENSES, Screen.UNIT_COSTS)) {
                     Select(
                         label = t.scenario,
                         selected = selected,
