@@ -18,7 +18,7 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.nio.file.Path
 
-const val VERSION = "0.1.1"
+const val VERSION = "0.2.0"
 
 /** Native file dialogs of the operating system. */
 class AwtFileDialogs(private val owner: () -> Frame?) : FileDialogs {
